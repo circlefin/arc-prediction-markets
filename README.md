@@ -240,6 +240,7 @@ All environment variables live in `.env.local`. The deploy script automatically 
 ## Testing
 
 - `npm test` runs the unit tests in `tests/unit` (no services needed).
+- `npm run test:integration` checks the market registry, listing API and market card data together using a temporary file. No wallet or RPC connection is required.
 - `npm run test:contracts` runs the Solidity tests in `test/` on Hardhat's in-process network, covering the AMM's pricing, slippage limits, access control and recovery after resolution.
 
 ## Project Structure
