@@ -67,6 +67,11 @@ afterEach(() => {
 });
 
 describe("markets store", () => {
+  it("ships a markets file that parses as a JSON array", () => {
+    const source = readFileSync(new URL("../../data/markets.json", import.meta.url), "utf8");
+    expect(JSON.parse(source)).toBeInstanceOf(Array);
+  });
+
   it("round-trips markets in the order written", () => {
     writeMarkets([market({ id: "b" }), market({ id: "a" })]);
     expect(readMarkets().map((m) => m.id)).toEqual(["b", "a"]);
