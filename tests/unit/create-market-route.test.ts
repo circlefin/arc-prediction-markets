@@ -19,6 +19,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const chain = vi.hoisted(() => ({
+  http: vi.fn(),
   publicClient: { readContract: vi.fn(), waitForTransactionReceipt: vi.fn() },
   walletClient: { writeContract: vi.fn(), deployContract: vi.fn() },
 }));
@@ -26,6 +27,7 @@ const store = vi.hoisted(() => ({ readMarkets: vi.fn(), writeMarkets: vi.fn() })
 
 vi.mock("viem", async (importOriginal) => ({
   ...(await importOriginal<typeof import("viem")>()),
+  http: chain.http,
   createPublicClient: () => chain.publicClient,
   createWalletClient: () => chain.walletClient,
 }));
@@ -68,6 +70,8 @@ const fromNewClient = () => ({ "x-forwarded-for": `10.0.0.${++client}` });
 
 beforeEach(async () => {
   vi.resetModules();
+  chain.http.mockClear();
+  vi.stubEnv("NEXT_PUBLIC_ALCHEMY_RPC_URL", "https://provider.example");
   ({ POST } = await import("@/app/api/create-market/route"));
   vi.stubEnv("PRIVATE_KEY", "0x" + "11".repeat(32));
   vi.stubEnv("NEXT_PUBLIC_ARCT_ADDRESS", "0x" + "01".repeat(20));
@@ -136,6 +140,16 @@ describe("POST /api/create-market — before anything is spent", () => {
 });
 
 describe("POST /api/create-market — creating", () => {
+  it("uses the direct Arc RPC for both clients even with a frontend override", async () => {
+    const { ARC_TESTNET_RPC_URL } = await import("@/lib/chain");
+    expect(ARC_TESTNET_RPC_URL).toBe("https://provider.example");
+    expect((await post(validBody, fromNewClient())).status).toBe(200);
+    expect(chain.http.mock.calls).toEqual([
+      ["https://rpc.testnet.arc.io"],
+      ["https://rpc.testnet.arc.io"],
+    ]);
+  });
+
   it("deploys, then records the market with a normalised title", async () => {
     const res = await post({ title: "  Will   ETH flip BTC   by 2027?  " }, fromNewClient());
 

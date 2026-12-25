@@ -224,7 +224,7 @@ All environment variables live in `.env.local`. The deploy script automatically 
 | Variable | Purpose |
 | --- | --- |
 | `PRIVATE_KEY` | Deployer wallet private key |
-| `NEXT_PUBLIC_ALCHEMY_RPC_URL` | Alchemy RPC URL (used by both Hardhat and the frontend) |
+| `NEXT_PUBLIC_ALCHEMY_RPC_URL` | Optional RPC for Hardhat and the frontend. Market creation uses `https://rpc.testnet.arc.io` directly. |
 | `CREATE_MARKET_TOKEN` | Optional. When set, `POST /api/create-market` requires `Authorization: Bearer <token>` |
 | `CREATE_MARKET_COOLDOWN_SECONDS` / `MAX_MARKETS` | Optional. Seconds between market creations (default 60) and the most markets to keep (default 100) |
 | `NEXT_PUBLIC_MARKET_ADDRESS` | Deployed EventBasedPredictionMarket address (auto-written) |

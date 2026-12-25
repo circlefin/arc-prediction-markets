@@ -18,8 +18,9 @@
 
 import { type Chain, parseGwei } from "viem";
 
+export const ARC_TESTNET_PUBLIC_RPC_URL = "https://rpc.testnet.arc.io";
 export const ARC_TESTNET_RPC_URL =
-  process.env.NEXT_PUBLIC_ALCHEMY_RPC_URL || "https://rpc.testnet.arc.network";
+  process.env.NEXT_PUBLIC_ALCHEMY_RPC_URL?.trim() || ARC_TESTNET_PUBLIC_RPC_URL;
 
 export const arcTestnet: Chain = {
   id: 5042002,

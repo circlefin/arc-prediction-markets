@@ -29,7 +29,7 @@ import {
   stringToHex,
 } from "viem";
 import { privateKeyToAccount, nonceManager } from "viem/accounts";
-import { arcTestnet } from "@/lib/chain";
+import { arcTestnet, ARC_TESTNET_PUBLIC_RPC_URL } from "@/lib/chain";
 
 // --- Config -----------------------------------------------------------
 import { validateTitle, pairNameFor } from "@/lib/server/market-title";
@@ -153,17 +153,16 @@ async function createMarket(trimmedTitle: string) {
     // nonceManager to assign wrong nonces and transactions to hang indefinitely.
     const formattedKey = (privateKey.startsWith("0x") ? privateKey : `0x${privateKey}`) as Hex;
     const account = privateKeyToAccount(formattedKey, { nonceManager });
-    const rpcUrl = "https://rpc.testnet.arc.network";
 
     const publicClient = createPublicClient({
       chain: arcTestnet,
-      transport: http(rpcUrl),
+      transport: http(ARC_TESTNET_PUBLIC_RPC_URL),
     });
 
     const walletClient = createWalletClient({
       account,
       chain: arcTestnet,
-      transport: http(rpcUrl),
+      transport: http(ARC_TESTNET_PUBLIC_RPC_URL),
     });
 
     // Load artifacts
