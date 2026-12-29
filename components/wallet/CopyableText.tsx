@@ -18,7 +18,7 @@
 
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export function CopyableText({
@@ -28,24 +28,39 @@ export function CopyableText({
   value: string;
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [copying, setCopying] = useState(false);
 
-  const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(value);
-    setOpen(true);
-    setTimeout(() => setOpen(false), 1500);
-  }, [value]);
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = setTimeout(() => setFeedback(null), 1500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  async function handleCopy() {
+    setFeedback(null);
+    setCopying(true);
+    try {
+      await navigator.clipboard.writeText(value);
+      setFeedback("Copied!");
+    } catch {
+      setFeedback("Copy failed");
+    } finally {
+      setCopying(false);
+    }
+  }
 
   return (
-    <Popover open={open}>
+    <Popover open={feedback !== null}>
       <PopoverTrigger
+        disabled={copying}
         onClick={handleCopy}
         className="cursor-pointer underline decoration-dotted decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground hover:bg-muted rounded-sm px-0.5 -mx-0.5 transition-colors"
       >
         {children}
       </PopoverTrigger>
       <PopoverContent className="w-auto px-3 py-1.5 text-xs font-medium">
-        Copied!
+        {feedback}
       </PopoverContent>
     </Popover>
   );
